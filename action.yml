@@ -1,0 +1,32 @@
+name: "mcpwatch — MCP Security Scan"
+description: "Scan MCP configs and AI agent integrations for secret leaks, tool poisoning, and insecure endpoints (by VIEH Security)."
+author: "VIEH Security"
+
+inputs:
+  path:
+    description: "Workspace path or config file to scan"
+    required: false
+    default: "."
+  fail-on:
+    description: "Minimum severity to fail the build (critical, high, medium, low, info)"
+    required: false
+    default: "high"
+  sarif-file:
+    description: "Output SARIF file path for GitHub Code Scanning"
+    required: false
+    default: "mcpwatch-results.sarif"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Install mcpwatch
+      shell: bash
+      run: python -m pip install "${{ github.action_path }}"
+    - name: Run mcpwatch scan
+      shell: bash
+      run: |
+        mcpwatch scan "${{ inputs.path }}" --format sarif --out "${{ inputs.sarif-file }}" --fail-on "${{ inputs.fail-on }}"
